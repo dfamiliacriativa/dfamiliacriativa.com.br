@@ -164,7 +164,7 @@ dialog{border:0;padding:32px;border-radius:20px;background:#fffaf7;color:inherit
 </section></div></main>
 <footer style="flex-wrap:wrap"><a href="https://www.instagram.com/dfamilia_criativa/" target="_blank" rel="noopener">@dfamilia_criativa</a><span><span data-copy="hours">Segunda a sábado, das 10h às 19h · Horário de Brasília</span></span><span><span data-copy="copyright">© D’Família Criativa</span></span><div style="flex:0 0 100%;text-align:center;font:italic 18px/1.5 Lato,Arial,sans-serif;color:#854e61;text-transform:none">Toda honra e toda glória seja dada ao Senhor.</div></footer>
 <dialog id="box"><button class="close" aria-label="Fechar" onclick="box.close()">×</button><small>D’Família Criativa</small><h2 id="title">Seu pré-pedido</h2>
-<form id="order"><p id="reference"></p><p id="readyTerms"></p><label>Kit, convite ou peças avulsas<select required id="kit"><option value="">Escolha uma opção</option></select></label>
+<form id="order"><p id="reference"></p><p id="readyTerms"></p><label hidden style="display:none"><select id="kit"><option value="">Escolha uma opção</option></select></label>
 <div class="pair"><label>Seu primeiro nome<input name="cliente" required maxlength="50" pattern=".*\S.*"></label><label><span id="eventDateLabel">Data prevista (opcional)</span><input type="date" name="data"></label></div>
 <label>Tema ou estilo<input name="tema" required maxlength="90" placeholder="Ex. Bosque encantado ou a definir" pattern=".*\S.*"></label>
 <label><span id="personAgeLabel">Idade, se for aniversário (opcional)</span><input name="idade" placeholder="Ex. 1 ano" maxlength="25"></label>
@@ -235,7 +235,13 @@ $('cards').insertAdjacentHTML('beforeend','<article><h3>'+n+'</h3><p>'+d+'</p><s
 let cur=0
 function slide(dir){cur=(cur+dir+3)%3;let a=['Logo principal','Brasão','Estampa'][cur];$('main').src=asset([46,61,79][cur]+'.webp');$('main').alt=a+' da Laura';$('extra').src=asset([101,100,101][cur]+'.webp');$('extra').alt=cur===1?'Esquilo':'Cervinha';document.querySelector('.paper').style.backgroundImage='url('+asset([79,71,71][cur]+'.webp')+')';$('caption').textContent='Bosque da Laura · '+a}
 function edit(){form.hidden=false;rev.hidden=true;$('title').textContent=copyText.form;box.scrollTop=0}
-function openOrder(n){example='';$('reference').textContent='';edit();kit.value=n;syncInvite();refresh();box.showModal();box.scrollTop=0}
+function openOrder(n){
+ if(!n){
+ if(kit.value && (kit.value!=='Pecas'||subtotal())){edit();refresh();box.showModal();return}
+ if(subtotal())return openOrder('Pecas')
+ location.hash='kits';$('kits').scrollIntoView();return
+ }
+ example='';$('reference').textContent='';edit();kit.value=n;syncInvite();refresh();box.showModal();box.scrollTop=0}
 const dt=new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'});form.elements.data.min=dt
 form.onsubmit=e=>{e.preventDefault();if(!refresh())return;let v=Object.fromEntries(new FormData(form));msg.value=[copyText.greeting.replaceAll('{nome}',()=>v.cliente.trim()),kit.selectedOptions[0].text,readyID(chosenWork())?'Identidade pronta com 15% de desconto. '+rulesFor(chosenWork()):readyInvite(chosenWork())?(chosenWork().horizontal?'Convite animado horizontal pronto com até 10 fotos. ':'Convite pronto com 15% de desconto. ')+readyRules:'',example?'Referência: '+example:'',kit.value===kits[3][0]?'Logo principal, brasão e monograma. Os elementos não são enviados separadamente.':'',inviteLine(),...orderLines(),secondary()?'Logo secundária adicional · R$ 39,90':'','Total estimado: '+estimate(total()),'Tema: '+v.tema.trim(),v.data?(readyID(chosenWork())?'Data prevista do evento: ':'Data prevista: ')+v.data.split('-').reverse().join('/'):'Data a definir',v.idade.trim()?(readyID(chosenWork())?'Nome e idade: ':'Idade: ')+v.idade.trim():'',v.obs.trim()].filter(Boolean).join('\n');$('send').href='https://wa.me/5521983169942?text='+encodeURIComponent(msg.value);form.hidden=true;rev.hidden=false;$('title').textContent=copyText.review;$('statusText').textContent='';box.scrollTop=0}
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(msg.value);$('statusText').textContent='Resumo copiado! Você também pode colar a mensagem no WhatsApp.'}catch{msg.select();$('statusText').textContent='Texto selecionado. Use a opção Copiar do seu dispositivo.'}}
@@ -327,7 +333,7 @@ function drawIDs(){
  $('idCards').innerHTML=portfolio.map((w,i)=>{
  if(!readyID(w)||(kind&&w.target!==kind)||!norm(w.name+' '+w.desc).includes(term))return ''
  const p=attached(w)
- return `<article>${w.photos.length?'<img loading="lazy" src="'+asset(w.photos[0].image)+'" alt="">':''}<small>${esc(p.name)} · 15% off</small><h3>${esc(w.name)}</h3>${['kits2','kits6'].includes(w.target)?"<p>Mascotinho personalizado para a sua criança.</p>":""}<details><summary>Ver itens do kit</summary><ul>${p.items.replace('Mascotinho personalizado','Mascotinho personalizado com as características da criança').split('\n').map(t=>'<li>'+esc(t)+'</li>').join('')}</ul></details>${['kits0','kits1'].includes(w.target)?'<details><summary>Adicionais opcionais</summary><ul><li>Mascotinho personalizado · + R$ 59,90</li><li>Moldura digital + recado de mesa · + R$ 39,90</li><li>Somente recado de mesa · + R$ 19,90</li>'+(w.target==='kits0'?'<li>Convite digital estático · + R$ 29,90</li><li>Outros formatos de convite disponíveis no pré-pedido.</li>':'<li>Troca do estático pelo Interativo Presença · + R$ 35,00</li>')+'</ul></details>':''}<del>Feita para você · ${reais(p.price)}</del><strong>${reais(w.price)}</strong><button onclick="showWork(${i})">Ver modelo ↗</button></article>`
+ return `<article>${w.photos.length?'<img loading="lazy" src="'+asset(w.photos[0].image)+'" alt="">':''}<small>${esc(p.name)} · 15% off</small><h3>${esc(w.name)}</h3>${['kits2','kits6'].includes(w.target)?"<p>Mascotinho personalizado para a sua criança.</p>":""}<details><summary>Ver itens do kit</summary><ul>${p.items.replace('Mascotinho personalizado','Mascotinho personalizado com as características da criança').split('\n').map(t=>'<li>'+esc(t)+'</li>').join('')}</ul></details>${['kits0','kits1'].includes(w.target)?'<details><summary>Adicionais opcionais</summary><ul><li>Mascotinho personalizado · + R$ 59,90</li><li>Moldura digital + recado de mesa · + R$ 39,90</li><li>Somente recado de mesa · + R$ 19,90</li>'+(w.target==='kits0'?'<li>Convite digital estático · + R$ 29,90</li><li>Todos os formatos de convite têm R$ 10,00 de desconto como adicional deste kit.</li>':'<li>Troca do estático pelo Interativo Presença · + R$ 35,00</li>')+'</ul></details>':''}<del>Feita para você · ${reais(p.price)}</del><strong>${reais(w.price)}</strong><button onclick="showWork(${i})">Ver modelo ↗</button></article>`
  }).join('')||(portfolio.some(readyID)?'<p>Nenhum modelo encontrado. Tente outro tema ou kit.</p>':'<p>Os primeiros modelos estarão disponíveis em breve.</p>')
 }
 
@@ -427,7 +433,7 @@ function syncInvite(){
  const title=(rad||luz||n===kits[0][0])&&x===formats[0]?'Digital estático':x
  pick.add(new Option(title+(cost?' · '+(brilho||luz?'+ ':'')+reais(cost):''),x))
  })
- $('inviteHelp').textContent=brilho?'O estático já está incluído. Troque pelo Interativo Presença por mais R$ 35,00.':wedding||premium||rad?'Incluído no valor do kit.':solo?'Escolha o formato do convite.':(n===kits[3][0]?'Os elementos das artes não são enviados separadamente. ':'')+'Opcional. O convite é cobrado à parte.'
+ $('inviteHelp').textContent=brilho?'O estático já está incluído. Troque pelo Interativo Presença por mais R$ 35,00.':wedding||premium||rad?'Incluído no valor do kit.':solo?'Escolha o formato do convite.':(n===kits[3][0]?'Os elementos das artes não são enviados separadamente. ':'')+(luz||discountKit(n)?'Opcional. Os valores já incluem R$ 10,00 de desconto.':'Opcional. O convite é cobrado à parte.')
 }
 kit.onchange=()=>{example='';$('reference').textContent='';syncInvite();refresh()}
 function requestInvite(i){openOrder('Avulso');$('format').value=formats[i];refresh()}
@@ -497,9 +503,10 @@ $('pieceZoom').onkeydown=e=>{if(showing.length&&['ArrowLeft','ArrowRight'].inclu
 const qty=extras.map(()=>0)
 function changeQty(i,d){qty[i]=Math.max(0,Math.min(99,qty[i]+d));$('q'+i).textContent=qty[i];refresh()}
 function subtotal(){return extras.reduce((s,x,i)=>s+x[1]*qty[i],0)}
+function discountKit(n){return [0,3,4].some(i=>kits[i][0]===n)}
 function inviteCost(n,x){
  if(n===kits[1][0])return x===formats[2]?3500:0
- if(n===kits[0][0]&&x===formats[0])return 2990
+ if(discountKit(n))return Math.max(0,(prices[formats.indexOf(x)]||0)-1000)
  if(n===kits[2][0]||n===kits[5][0]||n===kits[6][0])return 0
  return prices[formats.indexOf(x)]||0
 }
@@ -509,12 +516,16 @@ $('inviteLabel').insertAdjacentHTML('beforebegin','<p id="extraHeading">Adiciona
 kitExtras.forEach(([name,c],i)=>$('inviteLabel').insertAdjacentHTML('beforebegin','<label id="optLabel'+i+'" style="padding:10px;background:#f1e1e7;border-radius:9px"><input style="display:inline-block;width:auto;accent-color:#804558" type="checkbox" id="opt'+i+'" onchange="refresh()"> Adicionar '+name+' · '+reais(c)+'</label>'))
 function available(i){return kit.value===kits[0][0]||i===2&&(kit.value===kits[1][0]||['kits0','kits1'].includes(chosenWork()?.target))}
 const tableOptions=[['Moldura digital + recado de mesa',3990],['Recado de mesa',1990]]
-$('inviteLabel').insertAdjacentHTML('beforebegin','<label id="tableBlock"><span id="tableCaption">Adicional de mesa</span><select id="tableChoice" aria-label="Opções de recado de mesa e moldura digital"><option value="">Sem adicional</option>'+tableOptions.map(([name,c],i)=>'<option value="'+i+'">'+name+' · '+reais(c)+'</option>').join('')+'</select></label>')
-$('tableChoice').onchange=refresh
+$('inviteLabel').insertAdjacentHTML('beforebegin','<div id="tableBlock">'+tableOptions.map(([name,c],i)=>'<label style="padding:10px;background:#f1e1e7;border-radius:9px"><input type="checkbox" style="display:inline-block;width:auto;accent-color:#804558" id="tableOpt'+i+'"> '+name+' · '+reais(c)+'</label>').join('')+'</div>')
+const tableChecks=tableOptions.map((_,i)=>$('tableOpt'+i))
+tableChecks.forEach(control=>control.onchange=()=>{
+ if(control.checked)tableChecks.forEach(other=>{if(other!==control)other.checked=false})
+ refresh()
+})
 function canTable(){return eligible()||['kits0','kits1'].includes(chosenWork()?.target)}
 function selectedExtras(){
  const result=kitExtras.filter((x,i)=>available(i)&&$('opt'+i).checked)
- const item=tableOptions[$('tableChoice').value]
+ const item=tableOptions[tableChecks.findIndex(el=>el.checked)]
  if(canTable()&&item)result.push(item)
  return result
 }
@@ -549,16 +560,15 @@ $('extraHeading').insertAdjacentHTML('afterend','<label id="formBlock" style="di
 $('formUpgrade').onchange=refresh
 $('guestList').onchange=refresh
 function refresh(){
- $('tableCaption').style.display=readyID(chosenWork())?'none':''
+
  $('tableBlock').style.display=canTable()?'block':'none'
- $('tableChoice').disabled=!canTable()
- if(!canTable())$('tableChoice').value=''
+ tableChecks.forEach(el=>{el.disabled=!canTable();if(el.disabled)el.checked=false})
  const classic=chosenWork(),offer=formCost(classic)>0,control=$('formUpgrade')
  if(!offer||control.value!==kit.value)control.checked=false
  control.value=kit.value;control.disabled=!offer
  $('formBlock').style.display=offer?'block':'none'
  $('formPrice').textContent=offer?formTitle(classic):''
- const allowed=guestEligible();$('extraHeading').hidden=!(offer||allowed||canTable()||eligible())
+ const allowed=guestEligible();$('extraHeading').hidden=!(offer||allowed||canTable()||eligible()||discountKit(kit.value))
  $('guestBlock').style.display=allowed?'block':'none'
  $('guestList').disabled=!allowed
  if(!allowed)$('guestList').checked=false
@@ -569,11 +579,11 @@ function refresh(){
  if(!eligible())$('secondary').checked=false
  $('partial').textContent='Avulsos · '+estimate(subtotal())
  $('amount').textContent='Total estimado · '+estimate(total())
- $('chosen').innerHTML='<div>'+orderLines().map(esc).join('<br>')+'</div><button type="button" class="link" onclick="editPieces()">'+(subtotal()?'Editar':'Adicionar')+' peças avulsas ↗</button>'
+ $('chosen').innerHTML='<strong>'+esc(kit.selectedOptions[0]?.text||'')+'</strong><div>'+orderLines().map(esc).join('<br>')+'</div>'
  if(kit.value==='Pecas'&&!subtotal()&&!paidInvite()){$('amount').textContent='Selecione uma peça avulsa ou um convite para continuar.';return false}
  return true
 }
-function editPieces(){box.close();location.hash='avulsos';$('avulsos').scrollIntoView()}
+
 $('format').onchange=refresh
 refresh()
 
