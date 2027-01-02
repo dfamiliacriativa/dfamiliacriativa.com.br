@@ -165,9 +165,9 @@ dialog{border:0;padding:32px;border-radius:20px;background:#fffaf7;color:inherit
 <footer style="flex-wrap:wrap"><a href="https://www.instagram.com/dfamilia_criativa/" target="_blank" rel="noopener">@dfamilia_criativa</a><span><span data-copy="hours">Segunda a sábado, das 10h às 19h · Horário de Brasília</span></span><span><span data-copy="copyright">© D’Família Criativa</span></span><div style="flex:0 0 100%;text-align:center;font:italic 18px/1.5 Lato,Arial,sans-serif;color:#854e61;text-transform:none">Toda honra e toda glória seja dada ao Senhor.</div></footer>
 <dialog id="box"><button class="close" aria-label="Fechar" onclick="box.close()">×</button><small>D’Família Criativa</small><h2 id="title">Seu pré-pedido</h2>
 <form id="order"><p id="reference"></p><p id="readyTerms"></p><label>Kit, convite ou peças avulsas<select required id="kit"><option value="">Escolha uma opção</option></select></label>
-<div class="pair"><label>Seu primeiro nome<input name="cliente" required maxlength="50" pattern=".*\S.*"></label><label>Data prevista (opcional)<input type="date" name="data"></label></div>
+<div class="pair"><label>Seu primeiro nome<input name="cliente" required maxlength="50" pattern=".*\S.*"></label><label><span id="eventDateLabel">Data prevista (opcional)</span><input type="date" name="data"></label></div>
 <label>Tema ou estilo<input name="tema" required maxlength="90" placeholder="Ex. Bosque encantado ou a definir" pattern=".*\S.*"></label>
-<label>Idade, se for aniversário (opcional)<input name="idade" placeholder="Ex. 1 ano" maxlength="25"></label>
+<label><span id="personAgeLabel">Idade, se for aniversário (opcional)</span><input name="idade" placeholder="Ex. 1 ano" maxlength="25"></label>
 <label>O que mais gostaria de contar? (opcional)<textarea name="obs" maxlength="350" rows="2"></textarea></label>
 <p class="note"><strong id="orderTime" aria-live="polite"></strong> <span data-copy="terms">O prazo começa após o pagamento por Pix ou cartão e o preenchimento do briefing. Confirmamos a disponibilidade da agenda no fechamento do pedido.</span> Nenhum dado é enviado ao preencher o formulário.</p><button><span data-copy="reviewBtn">Revisar pré-pedido</span> →</button></form>
 <div id="review" hidden><textarea rows="9" aria-label="Resumo do pré-pedido" readonly id="msg"></textarea><p><span data-copy="help">O WhatsApp abrirá com o resumo preenchido. Toque em enviar para concluir a consulta. A data só será reservada após confirmação do estúdio.</span></p><button id="copy">Copiar resumo</button> <a class="btn" href="https://wa.me/5521983169942" id="send" target="_blank" rel="noopener"><span data-copy="whatsapp">Abrir WhatsApp</span> ↗</a><p id="statusText" role="status"></p><button class="link" onclick="edit()">Editar dados</button></div></dialog>
@@ -237,7 +237,7 @@ function slide(dir){cur=(cur+dir+3)%3;let a=['Logo principal','Brasão','Estampa
 function edit(){form.hidden=false;rev.hidden=true;$('title').textContent=copyText.form;box.scrollTop=0}
 function openOrder(n){example='';$('reference').textContent='';edit();kit.value=n;syncInvite();refresh();box.showModal();box.scrollTop=0}
 const dt=new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'});form.elements.data.min=dt
-form.onsubmit=e=>{e.preventDefault();if(!refresh())return;let v=Object.fromEntries(new FormData(form));msg.value=[copyText.greeting.replaceAll('{nome}',()=>v.cliente.trim()),kit.selectedOptions[0].text,readyID(chosenWork())?'Identidade pronta com 15% de desconto. '+rulesFor(chosenWork()):readyInvite(chosenWork())?(chosenWork().horizontal?'Convite animado horizontal pronto com até 10 fotos. ':'Convite pronto com 15% de desconto. ')+readyRules:'',example?'Referência: '+example:'',kit.value===kits[3][0]?'Logo principal, brasão e monograma. Os elementos não são enviados separadamente.':'',inviteLine(),...orderLines(),secondary()?'Logo secundária adicional · R$ 39,90':'','Total estimado: '+estimate(total()),'Tema: '+v.tema.trim(),v.data?'Data prevista: '+v.data.split('-').reverse().join('/'):'Data a definir',v.idade.trim()?'Idade: '+v.idade.trim():'',v.obs.trim()].filter(Boolean).join('\n');$('send').href='https://wa.me/5521983169942?text='+encodeURIComponent(msg.value);form.hidden=true;rev.hidden=false;$('title').textContent=copyText.review;$('statusText').textContent='';box.scrollTop=0}
+form.onsubmit=e=>{e.preventDefault();if(!refresh())return;let v=Object.fromEntries(new FormData(form));msg.value=[copyText.greeting.replaceAll('{nome}',()=>v.cliente.trim()),kit.selectedOptions[0].text,readyID(chosenWork())?'Identidade pronta com 15% de desconto. '+rulesFor(chosenWork()):readyInvite(chosenWork())?(chosenWork().horizontal?'Convite animado horizontal pronto com até 10 fotos. ':'Convite pronto com 15% de desconto. ')+readyRules:'',example?'Referência: '+example:'',kit.value===kits[3][0]?'Logo principal, brasão e monograma. Os elementos não são enviados separadamente.':'',inviteLine(),...orderLines(),secondary()?'Logo secundária adicional · R$ 39,90':'','Total estimado: '+estimate(total()),'Tema: '+v.tema.trim(),v.data?(readyID(chosenWork())?'Data prevista do evento: ':'Data prevista: ')+v.data.split('-').reverse().join('/'):'Data a definir',v.idade.trim()?(readyID(chosenWork())?'Nome e idade: ':'Idade: ')+v.idade.trim():'',v.obs.trim()].filter(Boolean).join('\n');$('send').href='https://wa.me/5521983169942?text='+encodeURIComponent(msg.value);form.hidden=true;rev.hidden=false;$('title').textContent=copyText.review;$('statusText').textContent='';box.scrollTop=0}
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(msg.value);$('statusText').textContent='Resumo copiado! Você também pode colar a mensagem no WhatsApp.'}catch{msg.select();$('statusText').textContent='Texto selecionado. Use a opção Copiar do seu dispositivo.'}}
 
 </script><script>const guestText='Só quem estiver na lista poderá confirmar presença. Cadastramos até 100 nomes e você pode adicionar mais pelo painel.'
@@ -409,6 +409,11 @@ if(portfolio.length){
 
 function syncInvite(){
  let work=chosenWork()
+ const readyDesign=readyID(work)
+ $('eventDateLabel').textContent=readyDesign?'Data prevista do evento (opcional)':'Data prevista (opcional)'
+ $('personAgeLabel').textContent=readyDesign?'Nome e idade (opcional)':'Idade, se for aniversário (opcional)'
+ form.elements.idade.placeholder=readyDesign?'Ex. Ana Clara, 5 anos':'Ex. 1 ano'
+ form.elements.idade.maxLength=readyDesign?100:25
  $('readyTerms').textContent=readyID(work)?rulesFor(work):readyInvite(work)?readyRules:''
  const themeInput=form.elements.tema
  if(themeInput){if(work){themeInput.value=work.name;themeInput.readOnly=true}else if(themeInput.readOnly){themeInput.readOnly=false;themeInput.value=''}}
@@ -506,7 +511,7 @@ function available(i){return kit.value===kits[0][0]||i===2&&kit.value===kits[1][
 const tableOptions=[['Moldura digital + recado de mesa',3990],['Recado de mesa',1990]]
 $('inviteLabel').insertAdjacentHTML('beforebegin','<label id="tableBlock">Adicional de mesa<select id="tableChoice"><option value="">Sem adicional</option>'+tableOptions.map(([name,c],i)=>'<option value="'+i+'">'+name+' · '+reais(c)+'</option>').join('')+'</select></label>')
 $('tableChoice').onchange=refresh
-function canTable(){return eligible()||['kits0','kits1'].includes(chosenWork()?.target)}
+function canTable(){return eligible()}
 function selectedExtras(){
  const result=kitExtras.filter((x,i)=>available(i)&&$('opt'+i).checked)
  const item=tableOptions[$('tableChoice').value]
